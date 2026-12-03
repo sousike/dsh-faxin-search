@@ -1,10 +1,16 @@
-# dsh-faxin-search —— DSH bundle patch
-# 挂载声明：DSH 启动时按 bundle 层栈叠加各插件 patch，本文件把
-# dsh-faxin-search 插件插入 Web/desktop profile 的配置树。
+# dsh-faxin-search —— DSH bundle patch（适配 DSH 0.2.2-rc.2）
 #
-# 安装方式：
-#   dsh plugin --profile desktop add link:<本插件目录绝对路径>
-# 或本地手动安装（见 README.md）。
+# 本插件是「代码插件」而不是纯配置 bundle：面板、登录网关与 API 路由都要挂在
+# ctx.webServer 上，MCP 工具桥要拿到插件自身的目录去定位 server/mcp-server.mjs，
+# 所以只插入一行插件本体，MCP 子进程由插件在 apply 里自行挂载。
+#
+# 依赖的 @deepseek-ai/dsh-mcp-client 由 DSH 安装提供（安装版 package.json 的
+# dependencies 里带它，宿主会把 installation scope 的包路由给插件），
+# 插件用动态 import 取用：取不到只降级（面板与网关照常工作），不会连累整条插件。
+#
+# 安装方式：设置 → 插件 → 添加本地插件目录，或让 AI 用 plugin_manager 的
+# install_bundle 安装本目录的绝对路径（不要手写 profile 的 package.json /
+# cordis.patch.yml，也不要在 profile 目录里跑 pnpm）。
 
 - insert:
     - id: dsh-faxin-search

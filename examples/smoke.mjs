@@ -7,6 +7,7 @@ import path from "node:path";
 
 import { cnToInt, intToCn, normalizeTiaoToCn, extractTiao } from "../lib/cn-num.mjs";
 import { CookieJar } from "../lib/cookie-jar.mjs";
+import { formPost, sessionGet } from "../lib/http.mjs";
 import { textify, scanBalanced, withoutScriptStyle } from "../lib/html.mjs";
 import {
   parseFirstHtml,
@@ -120,5 +121,60 @@ assert.equal(d.title, "中华人民共和国民法典");
 assert.ok(d.content.includes("第一条"), "详情正文");
 assert.equal(d.meta["时效性"], "现行有效");
 ok("详情页 标题/正文/meta 解析");
+
+// —— 上游调用方式（formPost：先 GET，空体再退 POST） ——
+// 法信镜像站的反代会丢 POST：POST 得到 200+空体，一路走到 JSON.parse("")
+// 就变成 "Unexpected end of JSON input"；而同一接口 GET 正常返回 JSON。
+// 这里用假 fetch 固定住这个行为，避免回退成 POST-first 又静默坏掉。
+{
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  const resp = (status, text, url) => ({
+    status,
+    url,
+    headers: { get: () => null, getSetCookie: () => [] },
+    async arrayBuffer() { return Buffer.from(text, "utf8"); },
+  });
+  try {
+    // 1) GET 成功则不碰 POST
+    calls.length = 0;
+    globalThis.fetch = async (url, opt) => {
+      calls.push(opt.method);
+      return resp(200, '{"FirstHtml":"ok"}', url);
+    };
+    const r1 = await formPost(new CookieJar(path.join(os.tmpdir(), "fxp-smoke-1.json")), "/alllibsearch/GetFileInfoForZyfl.ashx", { keyTitle: "民法典", lib: "zyfl" });
+    assert.equal(r1.method, "GET");
+    assert.deepEqual(calls, ["GET"], "GET 成功时不应再发 POST");
+    assert.ok(r1.text.includes("FirstHtml"));
+
+    // 2) GET 空体 → 退 POST
+    calls.length = 0;
+    globalThis.fetch = async (url, opt) => {
+      calls.push(opt.method);
+      return resp(200, opt.method === "GET" ? "" : '{"FirstHtml":"from-post"}', url);
+    };
+    const r2 = await formPost(new CookieJar(path.join(os.tmpdir(), "fxp-smoke-2.json")), "/alllibsearch/GetFileInfoForAlyz.ashx", { keyTitle: "买卖合同纠纷" });
+    assert.deepEqual(calls, ["GET", "POST"], "GET 空体应退 POST");
+    assert.equal(r2.method, "POST");
+    assert.ok(r2.text.includes("from-post"));
+
+    // 3) 两者皆空 → 明确报错，而不是留空体给上层去 JSON.parse
+    globalThis.fetch = async (url) => resp(200, "", url);
+    await assert.rejects(
+      () => formPost(new CookieJar(path.join(os.tmpdir(), "fxp-smoke-3.json")), "/alllibsearch/GetKeyWordList.ashx", { keyword: "x" }),
+      /上游返回空响应/,
+    );
+
+    // 4) 5xx 的 HTML 页面 → 抛 HTTP 错误，而不是解析成空正文
+    globalThis.fetch = async (url) => resp(500, "", url);
+    await assert.rejects(
+      () => sessionGet(new CookieJar(path.join(os.tmpdir(), "fxp-smoke-4.json")), "/lib/zyfl/zyflcontent.aspx?gid=A1"),
+      /HTTP 500/,
+    );
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  ok("上游调用：GET 优先 / 空体退 POST / 空响应报错 / 5xx 报错");
+}
 
 console.log(`\n全部通过（${n} 组断言）。`);

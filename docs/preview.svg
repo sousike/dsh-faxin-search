@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="法信检索：左下角浮标与检索结果面板">
+  <defs>
+    <linearGradient id="btn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a3a6b"/>
+      <stop offset="1" stop-color="#2f6fbf"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f7f9fc"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="300" fill="#e3e9f2"/>
+
+  <!-- 结果面板 -->
+  <rect x="196" y="40" width="404" height="220" rx="14" fill="url(#card)" stroke="#d3dbe6" stroke-width="1.5"/>
+  <path d="M196 54a14 14 0 0 1 14-14h376a14 14 0 0 1 14 14v26H196z" fill="#f7f9fc"/>
+  <path d="M196 80h404" stroke="#e6ebf2" stroke-width="1.5"/>
+
+  <!-- 顶部标签 -->
+  <circle cx="218" cy="60" r="4" fill="#1fbf6f"/>
+  <rect x="232" y="52" width="58" height="17" rx="8" fill="#ffffff" stroke="#e6ebf2" stroke-width="1.5"/>
+  <rect x="246" y="58" width="30" height="5" rx="2.5" fill="#1a3a6b"/>
+  <rect x="300" y="58" width="34" height="5" rx="2.5" fill="#b6c1d1"/>
+  <rect x="344" y="58" width="28" height="5" rx="2.5" fill="#b6c1d1"/>
+
+  <!-- 检索输入 -->
+  <rect x="216" y="94" width="300" height="28" rx="9" fill="#ffffff" stroke="#ccd5e2" stroke-width="1.5"/>
+  <circle cx="232" cy="108" r="5.5" fill="none" stroke="#8b9ab0" stroke-width="1.8"/>
+  <path d="M236 112l5 5" stroke="#8b9ab0" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="246" y="104" width="132" height="6" rx="3" fill="#c7d1de"/>
+  <rect x="528" y="94" width="56" height="28" rx="9" fill="#2f6fbf"/>
+  <rect x="544" y="104" width="24" height="6" rx="3" fill="#ffffff" opacity="0.92"/>
+
+  <!-- 结果行（首条高亮） -->
+  <rect x="216" y="136" width="368" height="46" rx="10" fill="#eef4fc"/>
+  <rect x="228" y="146" width="186" height="8" rx="4" fill="#1a3a6b"/>
+  <rect x="228" y="162" width="300" height="6" rx="3" fill="#a9b8cc"/>
+  <rect x="228" y="172" width="232" height="6" rx="3" fill="#c7d1de"/>
+  <circle cx="556" cy="152" r="9" fill="#ffffff" stroke="#cfdaea" stroke-width="1.5"/>
+  <path d="M552 152h8M556 148v8" stroke="#2f6fbf" stroke-width="1.6" stroke-linecap="round"/>
+
+  <rect x="228" y="198" width="150" height="8" rx="4" fill="#7d8ea6"/>
+  <rect x="228" y="214" width="322" height="6" rx="3" fill="#d3dbe6"/>
+  <rect x="228" y="224" width="248" height="6" rx="3" fill="#dfe6ef"/>
+
+  <!-- 浮标 -->
+  <ellipse cx="106" cy="248" rx="30" ry="6" fill="#0f1a2b" opacity="0.12"/>
+  <circle cx="106" cy="210" r="36" fill="url(#btn)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M106 190v22"/>
+    <path d="M98 214h16"/>
+    <path d="M93 194h26"/>
+    <path d="M93 194l-5.5 10h11z"/>
+    <path d="M119 194l-5.5 10h11z"/>
+  </g>
+</svg>

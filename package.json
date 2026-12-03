@@ -1,11 +1,13 @@
 {
   "name": "dsh-faxin-search",
-  "version": "0.1.0",
+  "version": "0.3.2",
   "description": "DSH 客户端插件：登录你的法信(faxin.cn)账号，向 AI 提供结构化的法律条文 / 司法解释 / 裁判规则(审判意见) / 指导性案例检索工具",
   "type": "module",
   "main": "index.mjs",
   "exports": {
-    ".": "./index.mjs"
+    ".": "./index.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "files": [
     "index.mjs",
@@ -14,7 +16,9 @@
     "server/",
     "panel/",
     "README.md",
-    "docs/"
+    "docs/",
+    "icon.svg",
+    "locale/"
   ],
   "dsh": {
     "bundle": {
@@ -31,13 +35,14 @@
     "mcp"
   ],
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": ">=0.1.0-rc.6 <0.2.0"
+    "@deepseek-ai/dsh-mcp-client": "^0.2.2-rc.2"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-mcp-client": "0.1.0-rc.6"
+    "@deepseek-ai/dsh-mcp-client": "^0.2.2-rc.2"
   },
   "engines": {
-    "node": "^22.19.0 || >=24"
+    "node": "^22.19.0 || >=24",
+    "dsh": ">=0.2.2-rc.2 <0.3.0-0"
   },
   "license": "MIT"
 }

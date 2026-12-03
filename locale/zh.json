@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "法信检索",
+    "description": "登录你的法信(faxin.cn)账号，向 AI 提供结构化的法律条文、司法解释、裁判规则与指导性案例检索工具（mcp__faxin__*），并在左下角提供登录与快速检索面板。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

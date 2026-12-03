@@ -13,19 +13,44 @@
   - `faxin_search_lib` 专题库：国家条约/港澳法律/法学期刊/法律释义/立法资料/司法文件
   - `faxin_search_outline` / `faxin_get_outline` 法信大纲概念
   - `faxin_import_cookies` 手动导入会话
-- **GUI 面板**：左下角“法”浮标——内嵌登录、会话状态、快速检索演示。
+- **GUI 面板**：左下角“法”浮标——内嵌登录、会话状态、快速检索演示。面板经
+  `webserver/index-inject` 注入，Web 与桌面窗口都生效。
+- **镜像站**：面板「上游站点」一栏可粘贴镜像站地址（如 `https://faxin.example.com`
+  或 `http://10.0.0.5:8080`），保存后登录网关与全部检索请求立即改走该地址，无需重启；
+  留空即恢复官方站点。也可用环境变量 `FAXIN_BASE_URL` 在部署侧固定（此时面板置灰）。
 
-## 安装（DSH 客户端插件）
-```bash
-# 方式 A：CLI
-dsh plugin --profile desktop add link:<本插件目录绝对路径>
-# 方式 B：手动放入 profile（见 docs/使用说明.md），随后在 profile package.json 的
-# dependencies 与 dsh.profile.bundles 中登记本插件名，并重启 DSH Desktop。
-```
+## 安装（DSH Desktop 0.2.2+）
+
+要求 DSH `0.2.2-rc.2` 及以上、Node `^22.19.0 || >=24`（`engines.dsh` 即兼容判定）。
+
+**方式 A（图形界面）**：设置 → 插件 → 「添加本地插件目录」，选择本插件目录，启用后无需重启。
+
+**方式 B（对 AI 说）**：让它用 `plugin_manager` 以 `install_bundle` 安装本目录的绝对路径。
+
+> 不要把插件手抄进 profile 的 `package.json` / `cordis.patch.yml`，也不要在 profile 目录里跑
+> `pnpm`：`@deepseek-ai/dsh-mcp-client` 由 DSH 安装本身提供，安装器会做正确的解析与登记。
+
+装好后：`mcp__faxin__*` 工具出现在工具列表，左下角出现「法」浮标（可拖动，位置会记住；面板由
+`webserver/index-inject` 注入，Web 与桌面窗口都生效）。
 
 ## 首次登录
-1. 点左下角“法”→ 内嵌法信登录页用你自己的账号登录（密码只提交给 www.faxin.cn）；
-2. 点“我已登录，验证会话”，状态变绿即可。会话过期属正常，重来一次即可。
+1. 点左下角“法”→ 内嵌法信登录页用你自己的账号登录（密码只提交给上游站点）；
+   内嵌页显示不全（验证码太小、滑块拖不动）时点“在系统浏览器打开登录页”，
+   会在系统默认浏览器打开同一个上游登录页。桌面窗口不允许脚本另开窗口，
+   所以这一步由宿主进程调用系统能力完成。
+   注意：系统浏览器里登录出来的会话不会自动同步回插件 —— 登录后按 F12 把请求头里的
+   `Cookie` 整行复制，粘到面板「兜底」框点“导入 Cookie”。
+2. 点“我已登录，验证会话”，按钮下方给出结果文字，状态变绿即可。会话过期属正常，重来一次即可。
+
+## 换镜像站
+面板「上游站点」填地址 → 保存。地址会写进 `~/.dsh/faxin-search/settings.json`，
+主进程与 MCP 子进程读同一份文件，所以检索工具也同步改道。换站后旧会话必然失效，
+保存时会自动清掉登录态缓存，需要在新站点重新登录一次。
+
+镜像站多半是反代，对 `.ashx` 接口的处理常与官方站不同（实测 POST 会被丢掉或返回
+另一路「无结果」响应）。插件统一用 GET 调用这些接口——官方站对 GET/POST 返回等价，
+镜像站则只有 GET 能拿到真实结果。若某镜像站仍报「上游返回空响应」，说明它连 GET 也不放通，
+在面板换回官方 `https://www.faxin.cn` 即可。
 
 ## 检索使用建议
 - 优先用**案由词**或**法条原文表述**（“买卖合同纠纷”“盗窃公私财物”）；抽象概念命中率低；
@@ -36,6 +61,9 @@ dsh plugin --profile desktop add link:<本插件目录绝对路径>
 ## 开发与运行
 - 纯 Node（≥22）零外部运行时依赖；检索为带会话 Cookie 的 HTTP 调用。
 - 单元冒烟：`node examples/smoke.mjs`（离线）。
+- 宿主契约自检：`node examples/contract.mjs`（假 Cordis 上下文，校验路由与注入行）。
+- 真宿主集成自检：`node examples/integration.mjs`（要求在与 DSH 相同的 Electron Node 下运行，
+  见脚本头部说明；会真正拉起 MCP 子进程并断言 9 个工具注册成功）。
 - 目录：`index.mjs`（入口）· `lib/`（api/http/parse/cookie/gateway）· `server/mcp-server.mjs`（MCP stdio）· `panel/client.js`（面板）。
 
 ## 合规与致谢
